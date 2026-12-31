@@ -1,0 +1,31 @@
+Third-party notices of u724-gradle-convention-plugins
+
+This software uses the packages below. Each one keeps its own license.
+
+================================================================================
+dev.gradleplugins:gradle-api 8.11.1 (maven)
+License: Apache-2.0
+Source: https://central.sonatype.com/artifact/dev.gradleplugins/gradle-api/8.11.1
+
+The license text was not found in the installed package.
+
+================================================================================
+org.codehaus.groovy:groovy 3.0.22 (maven)
+License: Apache-2.0
+Source: https://central.sonatype.com/artifact/org.codehaus.groovy/groovy/3.0.22
+
+The license text was not found in the installed package.
+
+================================================================================
+org.jetbrains.kotlin:kotlin-stdlib 2.4.21 (maven)
+License: Apache-2.0
+Source: https://central.sonatype.com/artifact/org.jetbrains.kotlin/kotlin-stdlib/2.4.21
+
+The license text was not found in the installed package.
+
+================================================================================
+org.jetbrains:annotations 13.0 (maven)
+License: Apache-2.0
+Source: https://central.sonatype.com/artifact/org.jetbrains/annotations/13.0
+
+The license text was not found in the installed package.

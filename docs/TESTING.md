@@ -4,31 +4,25 @@
 
 ```sh
 java scripts/Gradle.java test   # JUnit 5 and jqwik tests
-java scripts/Check.java         # every gate, as CI and the factory run it
+java scripts/Check.java         # all gates
 ```
+
+## Test files
+
+All tests are in `src/test/kotlin/io/github/trysac/gradle_convention_plugins/`.
+
+- `ConventionCheckTest.kt`: unit tests of the rule engine. Comparison as applied or overridden, rejection of blank and too long input, detection of dynamic versions, reporting of dynamic dependencies with coordinates and configuration, entry limits, and sorted, de-duplicated rendering.
+- `ConventionCheckPropertiesTest.kt`: jqwik property tests. `reportIsStable` checks that the report does not depend on input order; `aFinalPlusIsAlwaysDynamic` and `plainVersionsAreFixed` check version detection.
+- `ConventionPluginsTest.kt`: applies the plugins to `ProjectBuilder` projects and reads the tasks and extensions. Covers the Kotlin toolchain and archive rules, values set after apply, the Kotlin and Android adapters on fake extensions, the missing Android plugin, dynamic versions in `QualityConvention`, repeated and reordered application, and source limits.
+- `ExtensionAdapterTest.kt`: reads and writes properties of fake objects and checks the adapter's error codes.
+- `PluginDescriptorsTest.kt`: checks that each plugin id has a descriptor in `src/main/resources`, that the descriptor creates its plugin, and that `writeAll` writes the files.
+- `ReadmeExampleTest.kt`: checks that the README contains the key commands and that the usage example produces the documented line.
+- `GradleIntegrationConformanceTest.kt`: tagged `conformance`. Runs `java scripts/Gradle.java --offline` on a small project that applies the built jar. It needs a built jar and a Gradle download.
+- `TestProjects.kt`: helper that creates `ProjectBuilder` projects.
 
 ## Policy
 
-- Line coverage of the library (measured by Kover) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows<T>`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or function
-  with `@Tag("conformance")`; the Gradle test task excludes the tag unless `FABRICA_CI=1`, while
-  the lint gate always compiles it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full
-  suite. Tools are installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every
-  download against a pinned SHA-256), and tests skip cleanly (`Assumptions.assumeTrue`) when their
-  tool is missing.
-
-## Layout
-
-Tests live in `src/test/kotlin/` in the library's package, one `*Test.kt` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+- Tests exercise the public API and assert returned values, thrown `ConventionException` codes and messages.
+- Property tests state invariants such as order independence and idempotence.
+- Unit tests use no network and no wall clock.
+- The conformance test is excluded from local runs by its tag and runs in CI.

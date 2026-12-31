@@ -52,6 +52,16 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("net.jqwik:jqwik:1.10.2")
+    // Gradle itself provides its API at run time, so consumers must not receive it.
+    compileOnlyApi("dev.gradleplugins:gradle-api:8.11.1")
+    testImplementation("dev.gradleplugins:gradle-api:8.11.1")
+    testImplementation("dev.gradleplugins:gradle-test-kit:8.11.1")
+}
+
+// The Gradle API brings groovy-testng, whose TestNG 7.5 has a known vulnerability; nothing here uses it.
+configurations.configureEach {
+    exclude(group = "org.codehaus.groovy", module = "groovy-testng")
+    exclude(group = "org.testng", module = "testng")
 }
 
 // CI-only conformance tier: tests tagged @Tag("conformance") run only when FABRICA_CI=1 (the CI
@@ -63,6 +73,10 @@ tasks.test {
         if (!ciTier) {
             excludeTags("conformance")
         }
+    }
+    // The conformance test applies the built jar to a real project.
+    if (ciTier) {
+        dependsOn(tasks.jar)
     }
     // jqwik keeps failing samples in a database (kept with the build output) and reports only
     // failing properties.
