@@ -1,0 +1,19 @@
+# Build output and Gradle/Kotlin caches
+/build/
+/.gradle/
+/.kotlin/
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Agent harness scratch files, rewritten while an agent works here (never committed)
+.claude/tmp/
