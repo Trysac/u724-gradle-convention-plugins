@@ -56,7 +56,7 @@ Limits: keys, versions and texts are at most 200 characters; a blank key is reje
 ## Limits
 
 - The Android part was tested only with a fake extension and never with the real Android plugin.
-- Android values are written when `com.android.library` is applied; later changes to the `conventions` values are reported but are not pushed into the Android extension.
+- Android values are written when `com.android.library` is applied and again just before Android reads its settings, so a `conventions { }` block after `apply` counts. A value that the module itself set in `android { }` is kept and reported.
 - Publishing to the plugin portal, signing and iOS targets are not provided. This repository does not publish anything.
 
 Security notes are in [docs/SECURITY.md](docs/SECURITY.md).

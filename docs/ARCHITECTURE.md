@@ -11,5 +11,5 @@
 ## Decisions
 
 - Overrides: the module wins. The toolchain uses `convention(...)`, and the report compares the default with the real value.
-- Android values are written when `com.android.library` is applied; later changes to the extension properties are not pushed to Android, but module settings are reported.
+- Android values are written when `com.android.library` is applied and again in `finalizeDsl`; a value the module set itself is kept and reported.
 - Limits: keys and versions at most 200 characters, at most 10,000 entries, at most 100 finding sources. Errors are `ConventionException` with a stable `code`.
