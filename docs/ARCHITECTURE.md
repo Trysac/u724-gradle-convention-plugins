@@ -1,30 +1,15 @@
 # Architecture
 
-## Purpose
+## Layers
 
-`io.github.trysac:gradle-convention-plugins` is a small, dependency-free Kotlin library: Provides Gradle convention plugins that apply the same Kotlin and Android build rules to every module and report each deviation
-
-## Shape
-
-```text
-caller code --> package io.github.trysac.gradle_convention_plugins (src/main/kotlin)
-                    |
-                    +-- objects and top-level functions that are pure; no I/O, no global mutable state
-                    +-- internal or private helpers (optional)
-```
-
-- **Public API**: every public declaration of the package. `internal` and `private` declarations
-  may change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+- `ConventionCheck`, `ConventionFinding`, `DeclaredDependency`: the rule engine. It uses no Gradle type, so it is unit and property tested alone (`reportIsStable`).
+- `ConventionsExtension`: the `conventions { }` extension with lazy `Property` values. Plugins register finding sources; `report()` evaluates them on demand, so a value set after `apply` is respected and reported.
+- `KotlinLibraryConvention`, `AndroidLibraryConvention`, `QualityConvention`: the plugins. They are idempotent: the extension, the `conventionReport` task and each finding source are created once, so repeated or reordered application gives the same report.
+- `ExtensionAdapter`, `KotlinSupport`, `AndroidSupport`: reach the `kotlin` and `android` extensions by getter and setter name, so the library does not depend on those plugins.
+- `PluginDescriptors`: ids, classes and descriptor text.
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- Overrides: the module wins. The toolchain uses `convention(...)`, and the report compares the default with the real value.
+- Android values are written when `com.android.library` is applied; later changes to the extension properties are not pushed to Android, but module settings are reported.
+- Limits: keys and versions at most 200 characters, at most 10,000 entries, at most 100 finding sources. Errors are `ConventionException` with a stable `code`.
